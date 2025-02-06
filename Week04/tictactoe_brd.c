@@ -6,6 +6,7 @@
 
 int main()
 {
+    char player_one = 'O', player_two = 'X';
     // Board 1: Enter the code below to generate an
     // empty tic tac toe board.
 
@@ -21,8 +22,10 @@ int main()
     // specifiers (either %c or %s) along with "X" and "0" values
     // so that "O" wins diagonally.
     
-    printf("___|___|___\n");
-    printf("___|___|___\n");
-    printf("   |   |   \n\n");
+    
+
+    printf("___|_%c_|_%c_\n", player_two, player_one);
+    printf("_%c_|_%c_|___\n",player_two, player_one);
+    printf(" %c | %c |   \n\n",player_one, player_two);
     
 }
