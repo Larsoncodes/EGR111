@@ -70,7 +70,7 @@ if (r == 255 && g == 0 && b == 0) {
     } else if (r == 0 && g == 255 && b == 255) {
         printf("Color Cyan");
     } else {
-        printf("Unknown Color");
+        printf("idk Color");
     }
 
 
