@@ -31,34 +31,34 @@ void display_board()
     printf("---------------------\n\n");
 }
 
-// char get_random_checker()
-// {
-//     // 33% Black, 33% Red, 33% Empty
-//     // rem == 1 is Black, rem = 2 is Red)
-//     char checker = EMPTY;
-//     int picker;
+ char get_random_checker()
+ {
+     //33% Black, 33% Red, 33% Empty
+      //rem == 1 is Black, rem = 2 is Red
+    char checker = EMPTY;
+    int picker;
 
-//     picker = rand();
-//     if (picker%3==1)
-//         checker = BLACK;
-//     else if (picker%3==2)
-//         checker = RED;
+     picker = rand();
+    if (picker%3==1) 
+         checker = BLACK;
+     else if (picker%3==2)
+         checker = RED;
 
-//     return checker;
-// }
+     return checker;
+ }
 
-// void place_checkers()
-// {
-//     int picker;
-//     // 50-50 black or red in home space
-//     srand(time(0)); //seed random number generator
-//     picker = rand();
-//     space_home = (picker%2)? BLACK : RED;   //Modulus op - checking for odd/even
-//     // space_up1_left1 = get_random_checker();
-//     // space_up2_left2 = get_random_checker();
-//     // space_up1_right1 = get_random_checker();
-//     // space_up2_right2 = get_random_checker();
-// }
+ void place_checkers()
+ {
+     int picker;
+     // 50-50 black or red in home space
+    srand(time(0)); //seed random number generator
+    picker = rand();
+    space_home = (picker%2)? BLACK : RED;   //Modulus op - checking for odd/even
+    space_up1_left1 = get_random_checker();
+    space_up2_left2 = get_random_checker();
+    space_up1_right1 = get_random_checker();
+    space_up2_right2 = get_random_checker();
+ }
 
 void display_moves()    //TODO
 {
@@ -66,18 +66,41 @@ void display_moves()    //TODO
     // moves for home checker.
     printf("\n*** POSSIBLE MOVES ***\n");
     // TODO - create required logic/selection for valid moves
-        printf("Jump left\n");    
-        printf("Jump right\n");
-        printf("Good move left\n");
-        printf("Good move right\n");
+       char opponent = (space_home == BLACK) ? RED : BLACK;
+       if (space_home == EMPTY  ) {
+printf("no moves are possible because there is not a checker");
+       } 
+       int has_moves = 0;
+        if (space_up1_left1 == EMPTY && space_up2_left2 != opponent) {
+        printf("Good Move left\n");  
+        has_moves = 1;
+    } else if (space_up1_left1 == opponent && space_up2_left2 == EMPTY) {
+        printf("Jump left\n"); 
+        has_moves = 1;
+    } else if (space_up1_left1 == EMPTY && space_up2_left2 == opponent){
         printf("Bad move left\n");
+        has_moves = 1;
+    }
+
+       if (space_up1_right1 == EMPTY && space_up2_right2 != opponent) {
+        printf("Good Move right\n");
+        has_moves = 1;  
+    } else if (space_up1_right1 == opponent && space_up2_right2 == EMPTY) {
+        printf("Jump right\n");  
+        has_moves = 1;
+    } else if (space_up1_right1 == EMPTY && space_up2_right2 == opponent) {
         printf("Bad move right\n");
+        has_moves = 1;
+    }
+    if (has_moves == 0) {
+        printf("No moves are possible.\n");
+    }
 }
 
 int main()
 {
     printf("Checker Moves - move solution demonstrating conditional logic.\n");
-    // place_checkers();
+    place_checkers();
     display_board();
     display_moves();
     printf("\n");
