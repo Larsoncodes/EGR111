@@ -15,7 +15,66 @@ const int ENDWALL_MAX = 60;     //feet
 
 // TODO declare your functions here.
 // Tell the compiler that each is a valid thing and specify its signature
+double get_sidewall() {
+    double sidewall;
+    int valid_input;
+    do {
+        printf("Enter sidewall length (%d - %d feet): ", SIDEWALL_MIN, SIDEWALL_MAX);
+        valid_input = scanf("%lf", &sidewall);
+        
+        if (valid_input != 1 || sidewall < SIDEWALL_MIN || sidewall > SIDEWALL_MAX) {
+            printf("Invalid input. Please enter a value between %d and %d.\n", SIDEWALL_MIN, SIDEWALL_MAX);
+            while(getchar() != '\n'); // Clear input buffer
+        }
+    } while (valid_input != 1 || sidewall < SIDEWALL_MIN || sidewall > SIDEWALL_MAX);
+    
+    return sidewall;
+}
 
+double get_endwall() {
+    double endwall;
+    int valid_input;
+    do {
+        printf("Enter endwall length (%d - %d feet): ", ENDWALL_MIN, ENDWALL_MAX);
+        valid_input = scanf("%lf", &endwall);
+        
+        if (valid_input != 1 || endwall < ENDWALL_MIN || endwall > ENDWALL_MAX) {
+            printf("Invalid input. Please enter a value between %d and %d.\n", ENDWALL_MIN, ENDWALL_MAX);
+            while(getchar() != '\n'); // Clear input buffer
+        }
+    } while (valid_input != 1 || endwall < ENDWALL_MIN || endwall > ENDWALL_MAX);
+    
+    return endwall;
+}
+
+char get_build_type() {
+    char build_type;
+    do {
+        printf("Enter building type (R for Residential, C for Commercial): ");
+        scanf(" %c", &build_type); // The space before %c prevents issues with previous newline characters
+        build_type = toupper(build_type);
+        if (build_type != BUILD_TYPE_RESIDENTIAL && build_type != BUILD_TYPE_COMMERCIAL) {
+            printf("Invalid input. Please enter 'R' or 'C'.\n");
+        }
+    } while (build_type != BUILD_TYPE_RESIDENTIAL && build_type != BUILD_TYPE_COMMERCIAL);
+
+    return build_type;
+}
+
+int get_panel_count(double sidewall, double half_endwall, int panel_width, int panel_height) {
+    double panel_width_ft = panel_width / 12.0;
+    double panel_height_ft = panel_height / 12.0;
+    int count_side = (int)(sidewall / panel_width_ft);
+    int count_end = (int)(half_endwall / panel_height_ft);
+    return count_side * count_end; 
+}
+
+void display_output(int panel_count, double total_weight, double load) {
+    printf("\n--- Solar Panel Calculation Results ---\n");
+    printf("Total Panels: %d\n", panel_count);
+    printf("Total Weight: %.2f pounds\n", total_weight);
+    printf("Load per square foot: %.2f pounds/sq ft\n", load);
+}
 
 void main(void)
 {
