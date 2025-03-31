@@ -9,7 +9,7 @@
 # 4. Use subdirectories as required
 # 5. *** src_dir must be updated ***
 
-src_dir = ./Week09/ttt_g2da
+src_dir = ./Week10/chkrs
 
 
 CC      := gcc

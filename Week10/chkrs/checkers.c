@@ -11,7 +11,8 @@ void make_board(int *brd_ptr)
             *(brd_ptr + row * COL_COUNT + col) = space_value;
         }
 }
-//this fuction loops though the games board filling spaces with checkers to start game
+//this function loops through the game board, 
+// filling spaces with non-play spaces and empty spaces to represent the initial board layout
 
 void fill_board(int *brd_ptr)
 {
@@ -81,20 +82,81 @@ void draw_board(int *brd_ptr)
     }
 }
 
-int get_checker_number(int *brd_ptr, int player)
-{
-    int checker_num = 12; // stub - #TODO-keith
-}
+int get_checker_number(int* brd_ptr, int player) {
+    int checker_number;
+    bool valid_input = false;
 
-int get_checker_position(int *brd_ptr, int checker_number)
-{
-    return 23; // stub - #TODO-keith
-}
+    printf("\nPlayer %s, enter the number of the checker you want to move: ", (player == BLACK) ? "BLACK" : "RED");
 
-bool has_moves(int *brd_ptr, int selected_position)
-{
-    return true; // stub - #TODO-keith
-}
+    while (!valid_input) {
+        if (scanf("%d", &checker_number) != 1) {
+            // Handle non-integer input - jaron 
+            printf("Invalid input. Please enter a number: ");
+            while (getchar() != '\n'); // Clear the input buffer - jaron  
+        } else if (checker_number < 1 || checker_number > 12) {
+            // Handle input out of range - jaron 
+            printf("Invalid checker number. Please enter a number between 1 and 12: ");
+            while (getchar() != '\n');
+        } else {
+            // Input is within the valid range, now check if the checker belongs to the player - jaron 
+            int checker_position = get_checker_position(brd_ptr, checker_number); //use the function - jaron 
+
+            if (checker_position != NONE_SELECTED) { //the checker is on the board - jaron 
+                int board_value = *(brd_ptr + checker_position); //get the value at the position - jaron 
+
+                if ((player == BLACK && board_value > 0) || (player == RED && board_value < 0)) {
+                    // The checker belongs to the current player - jaron 
+                    valid_input = true;
+                } else {
+                    printf("That checker does not belong to you. Please enter a valid checker number: ");
+                    while (getchar() != '\n');
+                }
+            }
+            else{
+                 printf("That checker is not on the board. Please enter a valid checker number: ");
+                 while (getchar() != '\n');
+            }
+        }
+    }
+    while (getchar() != '\n'); //clear input - jaron 
+    return checker_number;
+
+int get_checker_position(int* brd_ptr, int checker_number) {
+    for (int i = 0; i < SPACE_COUNT; i++) {
+        int board_value = *(brd_ptr + i);
+        // Check if the absolute value of the board value matches the checker number - jaron 
+        if (abs(board_value) == checker_number) {
+            return i; // Return the position (index) of the checker - Jaron 
+        }
+    }
+    return NONE_SELECTED; // Return NONE_SELECTED if the checker is not found
+
+bool has_moves(int* brd_ptr, int selected_position) {
+    int row = selected_position / COL_COUNT;
+    int col = selected_position % COL_COUNT;
+    int player = ( *(brd_ptr + selected_position) > 0) ? BLACK : RED; //determine the player
+    
+    // Check possible move directions (down-left, down-right for BLACK, up-left, up-right for RED)
+    int possible_moves[4];
+    int num_possible_moves = 0;
+    
+     if (player == BLACK) {
+        possible_moves[num_possible_moves++] = MOVE_DOWN_LEFT;
+        possible_moves[num_possible_moves++] = MOVE_DOWN_RIGHT;
+    } else {
+        possible_moves[num_possible_moves++] = MOVE_UP_LEFT;
+        possible_moves[num_possible_moves++] = MOVE_UP_RIGHT;
+    }
+    for (int i = 0; i < num_possible_moves; i++)
+    {
+        int next_position = get_next_position(selected_position, possible_moves[i]);
+        if(is_valid_position(brd_ptr, next_position))
+        {
+            return true;
+        }
+    }
+    return false;
+ }  
 
 int get_move_direction()
 {
