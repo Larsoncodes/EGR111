@@ -28,9 +28,9 @@ void fill_board(int* brd_ptr);
 void draw_board(int* brd_ptr);
 int get_checker_number(int* brd_ptr, int player);
 int get_checker_position(int* brd_ptr, int player);
-// bool is_black_position(int* brd_prt, int position);-keith
-// bool is_red_position(int* brd_prt, int position);-keith
-// bool is_empty_position(int* brd_prt, int position);-keith
+bool is_black_position(int* brd_prt, int position);//-keith
+bool is_red_position(int* brd_prt, int position);//-keith
+bool is_empty_position(int* brd_prt, int position);//-keith
 bool has_moves(int* brd_ptr, int selected_position);
 int get_move_direction();
 int get_next_position(int current_position, int move_direction);
