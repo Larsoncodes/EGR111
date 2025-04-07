@@ -22,6 +22,11 @@ int main(void)
     {
         make_board(brd_ptr);
         fill_board(brd_ptr);
+        //debug 
+        for (int i = 0; i < SPACE_COUNT; i++) {
+            if (board[0][i] != NON_SPACE && board[0][i] != EMPTY_SPACE)
+                printf("Piece %d at pos %d\n", board[0][i], i);
+        }
         draw_board(brd_ptr);
         player = BLACK;    
         while (!game_over)
@@ -65,4 +70,6 @@ int main(void)
         show_winner(player);
         play_again = check_play_again();
     }
+
     return 0;
+}

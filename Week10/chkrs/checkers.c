@@ -1,4 +1,7 @@
 // 3/18/24
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
 #include "checkers.h"
 
 void make_board(int *brd_ptr)
@@ -11,34 +14,38 @@ void make_board(int *brd_ptr)
             *(brd_ptr + row * COL_COUNT + col) = space_value;
         }
 }
-//this function loops through the game board, 
+//this function loops through the game board,
 // filling spaces with non-play spaces and empty spaces to represent the initial board layout
 
 void fill_board(int *brd_ptr)
 {
     // add code analysis comments here-keith
- 
 
     // Function name is fill_board it returns nothing-nick
     // The parameter is named brd_ptr, which means we have a variable/memory slot storing the address of a memory location
     // that has the game board.-nick
-    
-//black has been defined as 1 for black and -1 for red in there global defintion 
-    int blk_ckr_index = BLACK;
-    int red_ckr_index = RED;
-    // nested loop;loops though each row and collum
-    // for loop;repeats code, int data type,named i, starts at 0, as long as 1 is less then space count it loops-nick
-    // used to move through the board -jaron
+
+    //black has been defined as 1 for black and -1 for red in there global defintion
+    int black_index = 1;
+    int red_index = 1;
+
     for (int i = 0; i < SPACE_COUNT; i++)
-        // validate if space is a black checker -jaron
-        if (*(brd_ptr + i) != NON_SPACE && i < 3 * COL_COUNT)
-            // set board space to black-jaron
-            *(brd_ptr + i) = blk_ckr_index++;
-        // if equal to red validate-jaron
-        else if (*(brd_ptr + i) != NON_SPACE && i >= 5 * COL_COUNT)
-            *(brd_ptr + i) = red_ckr_index--;
+    {
+    if (*(brd_ptr + i) != NON_SPACE)
+        {
+            if (i < 3 * COL_COUNT)
+        {
+            *(brd_ptr + i) = black_index++; // BLACK: positive
+        }
+             else if (i >= 5 * COL_COUNT)
+        {
+            *(brd_ptr + i) = -red_index++; // RED: negative
+        }
+        }
+    }
+
 }
-// This function makes the board by looping through using i and the pointer, placing black and red checkers 
+// This function makes the board by looping through using i and the pointer, placing black and red checkers
 // based on the board space values, and prints the board to the screen.-nick
 void draw_board(int *brd_ptr)
 {
@@ -82,95 +89,199 @@ void draw_board(int *brd_ptr)
     }
 }
 
-int get_checker_number(int* brd_ptr, int player) {
+int get_checker_number(int* brd_ptr, int player)
+{
     int checker_number;
     bool valid_input = false;
 
     printf("\nPlayer %s, enter the number of the checker you want to move: ", (player == BLACK) ? "BLACK" : "RED");
 
-    while (!valid_input) {
-        if (scanf("%d", &checker_number) != 1) {
-            // Handle non-integer input - jaron 
+    while (!valid_input)
+    {
+        if (scanf("%d", &checker_number) != 1)
+        {
+            // Handle non-integer input
             printf("Invalid input. Please enter a number: ");
-            while (getchar() != '\n'); // Clear the input buffer - jaron  
-        } else if (checker_number < 1 || checker_number > 12) {
-            // Handle input out of range - jaron 
+            while (getchar() != '\n');
+        }
+        else if (checker_number < 1 || checker_number > 12)
+        {
+            // Handle input out of range
             printf("Invalid checker number. Please enter a number between 1 and 12: ");
             while (getchar() != '\n');
-        } else {
-            // Input is within the valid range, now check if the checker belongs to the player - jaron 
-            int checker_position = get_checker_position(brd_ptr, checker_number); //use the function - jaron 
+        }
+        else
+        {
+            // Input is within the valid range, now check if the checker belongs to the player
+            int checker_position = get_checker_position(brd_ptr, (player == BLACK) ? checker_number : -checker_number);
 
-            if (checker_position != NONE_SELECTED) { //the checker is on the board - jaron 
-                int board_value = *(brd_ptr + checker_position); //get the value at the position - jaron 
-
-                if ((player == BLACK && board_value > 0) || (player == RED && board_value < 0)) {
-                    // The checker belongs to the current player - jaron 
+            if (checker_position != NONE_SELECTED)
+            {
+                int board_value = *(brd_ptr + checker_position);
+                // Check the sign of the board value against the current player.
+                if ((player == BLACK && board_value > 0) || (player == RED && board_value < 0))
+                {
                     valid_input = true;
-                } else {
+                }
+                else
+                {
                     printf("That checker does not belong to you. Please enter a valid checker number: ");
                     while (getchar() != '\n');
                 }
             }
-            else{
-                 printf("That checker is not on the board. Please enter a valid checker number: ");
-                 while (getchar() != '\n');
+            else
+            {
+                printf("That checker is not on the board. Please enter a valid checker number: ");
+                while (getchar() != '\n');
             }
         }
     }
-    while (getchar() != '\n'); //clear input - jaron 
-    return checker_number;
+    while (getchar() != '\n');
 
-int get_checker_position(int* brd_ptr, int checker_number) {
-    for (int i = 0; i < SPACE_COUNT; i++) {
+    return checker_number;
+}
+
+
+int get_checker_position(int* brd_ptr, int checker_number)
+{
+    for (int i = 0; i < SPACE_COUNT; i++)
+    {
         int board_value = *(brd_ptr + i);
-        // Check if the absolute value of the board value matches the checker number - jaron 
-        if (abs(board_value) == checker_number) {
-            return i; // Return the position (index) of the checker - Jaron 
+        // Check if the absolute value of the board value matches the checker number - jaron
+        if (board_value == checker_number || board_value == -checker_number) //negative for RED
+        {
+            return i; // Return the position (index) of the checker - Jaron
         }
     }
     return NONE_SELECTED; // Return NONE_SELECTED if the checker is not found
+}
 
-bool has_moves(int* brd_ptr, int selected_position) {
+bool has_moves(int* brd_ptr, int selected_position)
+{
     int row = selected_position / COL_COUNT;
     int col = selected_position % COL_COUNT;
-    int player = ( *(brd_ptr + selected_position) > 0) ? BLACK : RED; //determine the player
-    
+    int player = (*(brd_ptr + selected_position) > 0) ? BLACK : RED; //determine the player
+
     // Check possible move directions (down-left, down-right for BLACK, up-left, up-right for RED)
     int possible_moves[4];
     int num_possible_moves = 0;
-    
-     if (player == BLACK) {
+
+    if (player == BLACK)
+    {
         possible_moves[num_possible_moves++] = MOVE_DOWN_LEFT;
         possible_moves[num_possible_moves++] = MOVE_DOWN_RIGHT;
-    } else {
+    }
+    else
+    {
         possible_moves[num_possible_moves++] = MOVE_UP_LEFT;
         possible_moves[num_possible_moves++] = MOVE_UP_RIGHT;
     }
     for (int i = 0; i < num_possible_moves; i++)
     {
         int next_position = get_next_position(selected_position, possible_moves[i]);
-        if(is_valid_position(brd_ptr, next_position))
+        if (is_valid_position(brd_ptr, next_position))
         {
             return true;
         }
     }
     return false;
- }  
+}
 
 int get_move_direction()
 {
-    return MOVE_DOWN_LEFT; // stub - #TODO-keith
+    int direction;
+    bool valid_input = false;
+
+    printf("Enter the direction you want to move:\n");
+    printf("  1. Down-Left\n");
+    printf("  2. Down-Right\n");
+    printf("  3. Up-Left\n");
+    printf("  4. Up-Right\n");
+
+    while (!valid_input)
+    {
+        printf("Enter the number corresponding to the direction (1-4): ");
+        if (scanf("%d", &direction) != 1)
+        {
+            printf("Invalid input. Please enter a number between 1 and 4: ");
+            while (getchar() != '\n'); // Clear input buffer
+        }
+        else if (direction < 1 || direction > 4)
+        {
+            printf("Invalid direction. Please enter a number between 1 and 4: ");
+            while (getchar() != '\n'); // Clear input buffer
+        }
+        else
+        {
+            valid_input = true;
+        }
+    }
+    while (getchar() != '\n'); //clear input buffer
+
+    switch (direction)
+    {
+    case 1:
+        return MOVE_DOWN_LEFT;
+    case 2:
+        return MOVE_DOWN_RIGHT;
+    case 3:
+        return MOVE_UP_LEFT;
+    case 4:
+        return MOVE_UP_RIGHT;
+    default:
+        return MOVE_DOWN_LEFT; //Should never reach here, but default to a valid direction
+    }
 }
 
 int get_next_position(int current_position, int move_direction)
 {
-    return 30; // stub - #TODO-keith
+    int row = current_position / COL_COUNT;
+    int col = current_position % COL_COUNT;
+
+    switch (move_direction)
+    {
+    case MOVE_DOWN_LEFT:
+        row++;
+        col--;
+        break;
+    case MOVE_DOWN_RIGHT:
+        row++;
+        col++;
+        break;
+    case MOVE_UP_LEFT:
+        row--;
+        col--;
+        break;
+    case MOVE_UP_RIGHT:
+        row--;
+        col++;
+        break;
+    default:
+        return INVALID_POSITION; // Invalid direction
+    }
+
+    if (row < 0 || row >= ROW_COUNT || col < 0 || col >= COL_COUNT)
+    {
+        return INVALID_POSITION; // Position is out of bounds
+    }
+
+    return row * COL_COUNT + col;
 }
+
 
 bool is_valid_position(int *brd_ptr, int next_position)
 {
-    return true; // stub - #TODO-keith
+    if (next_position < 0 || next_position >= SPACE_COUNT)
+    {
+        return false; // Position is out of bounds
+    }
+
+    if (*(brd_ptr + next_position) == EMPTY_SPACE)
+    {
+        return true; // Position is empty
+    }
+
+    return false; // Position is not empty
 }
 
 void move_checker(int *brd_ptr, int current_position, int next_position)
@@ -181,22 +292,70 @@ void move_checker(int *brd_ptr, int current_position, int next_position)
 
 bool check_game_over(int *brd_ptr)
 {
-    return true; // stub - #TODO-keith
+    int black_checkers = 0;
+    int red_checkers = 0;
+    int i;
+
+    for (i = 0; i < SPACE_COUNT; i++)
+    {
+        if (*(brd_ptr + i) > 0)
+        {
+            black_checkers++;
+        }
+        else if (*(brd_ptr + i) < 0)
+        {
+            red_checkers++;
+        }
+    }
+    if (black_checkers == 0 || red_checkers == 0)
+    {
+        return true;
+    }
+    return false;
 }
 
 int next_player(int current_player)
 {
-    return RED; // stub - #TODO-keith
+    return (current_player == BLACK) ? RED : BLACK;
 }
+
 
 void show_winner(int player)
 {
-    ; // stub - #TODO-keith
+    if (player == BLACK)
+    {
+        printf("\nBLACK wins!\n");
+    }
+    else
+    {
+        printf("\nRED wins!\n");
+    }
 }
 
 bool check_play_again()
 {
-    return false; // stub - #TODO-keith
+    char answer;
+    bool valid_input = false;
+
+    printf("\nDo you want to play again? (y/n): ");
+    while (!valid_input)
+    {
+        scanf(" %c", &answer); // Note the space before %c to consume any leftover newline
+        if (answer == 'y' || answer == 'Y')
+        {
+            return true;
+        }
+        else if (answer == 'n' || answer == 'N')
+        {
+            return false;
+        }
+        else
+        {
+            printf("Invalid input. Please enter 'y' or 'n': ");
+            while (getchar() != '\n'); // Clear the input buffer
+        }
+    }
+    return false; // Should never reach here
 }
 
 char input_char(void)
@@ -213,7 +372,7 @@ char input_char(void)
         return_char = '\0';     // return null char-keith
     else
         return_char = c; // capture first character-keith
-    while (c != '\n')    // discard others until EOL-keith
+    while (c != '\n')     // discard others until EOL-keith
         c = getchar();
     return return_char;
 }

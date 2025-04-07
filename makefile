@@ -9,7 +9,8 @@
 # 4. Use subdirectories as required
 # 5. *** src_dir must be updated ***
 
-src_dir = ./Week10/Week10/multi_files
+src_dir = ./Week10/chkrs
+
 
 
 CC      := gcc
