@@ -113,57 +113,47 @@ int get_checker_number(int* brd_ptr, int player)
         else
         {
             // Input is within the valid range, now check if the checker belongs to the player
-            int checker_position = get_checker_position(brd_ptr, (player == BLACK) ? checker_number : -checker_number);
-
+            int player_checker = (player == BLACK) ? checker_number : -checker_number;
+            int checker_position = get_checker_position(brd_ptr, player_checker);
+            
             if (checker_position != NONE_SELECTED)
             {
-                int board_value = *(brd_ptr + checker_position);
-                // Check the sign of the board value against the current player.
-                if ((player == BLACK && board_value > 0) || (player == RED && board_value < 0))
-                {
-                    valid_input = true;
-                }
-                else
-                {
-                    printf("That checker does not belong to you. Please enter a valid checker number: ");
-                    while (getchar() != '\n');
-                }
+                valid_input = true;
             }
             else
             {
-                printf("That checker is not on the board. Please enter a valid checker number: ");
+                printf("That checker does not belong to you. Please enter a valid checker number: ");
                 while (getchar() != '\n');
             }
         }
     }
     while (getchar() != '\n');
 
-    return checker_number;
+    return (player == BLACK) ? checker_number : -checker_number;
 }
 
 
 int get_checker_position(int* brd_ptr, int checker_number)
 {
+    // Convert checker_number to the actual value on the board based on player
+    int checker_value = checker_number;  // We're now expecting the actual value, not just the number
+    
     for (int i = 0; i < SPACE_COUNT; i++)
     {
-        int board_value = *(brd_ptr + i);
-        // Check if the absolute value of the board value matches the checker number - jaron
-        if (board_value == checker_number || board_value == -checker_number) //negative for RED
+        if (*(brd_ptr + i) == checker_value)
         {
-            return i; // Return the position (index) of the checker - Jaron
+            return i;
         }
     }
-    return NONE_SELECTED; // Return NONE_SELECTED if the checker is not found
+    return NONE_SELECTED;
 }
 
 bool has_moves(int* brd_ptr, int selected_position)
 {
-    int row = selected_position / COL_COUNT;
-    int col = selected_position % COL_COUNT;
-    int player = (*(brd_ptr + selected_position) > 0) ? BLACK : RED; //determine the player
+    int player = (*(brd_ptr + selected_position) > 0) ? BLACK : RED; // determine the player
 
     // Check possible move directions (down-left, down-right for BLACK, up-left, up-right for RED)
-    int possible_moves[4];
+    int possible_moves[2];
     int num_possible_moves = 0;
 
     if (player == BLACK)
@@ -171,11 +161,12 @@ bool has_moves(int* brd_ptr, int selected_position)
         possible_moves[num_possible_moves++] = MOVE_DOWN_LEFT;
         possible_moves[num_possible_moves++] = MOVE_DOWN_RIGHT;
     }
-    else
+    else // RED player
     {
         possible_moves[num_possible_moves++] = MOVE_UP_LEFT;
         possible_moves[num_possible_moves++] = MOVE_UP_RIGHT;
     }
+    
     for (int i = 0; i < num_possible_moves; i++)
     {
         int next_position = get_next_position(selected_position, possible_moves[i]);
@@ -268,6 +259,20 @@ int get_next_position(int current_position, int move_direction)
     return row * COL_COUNT + col;
 }
 
+bool is_black_position(int* brd_ptr, int position)
+{
+    return *(brd_ptr + position) > 0;
+}
+
+bool is_red_position(int* brd_ptr, int position)
+{
+    return *(brd_ptr + position) < 0 && *(brd_ptr + position) != NON_SPACE;
+}
+
+bool is_empty_position(int* brd_ptr, int position)
+{
+    return *(brd_ptr + position) == EMPTY_SPACE;
+}
 
 bool is_valid_position(int *brd_ptr, int next_position)
 {

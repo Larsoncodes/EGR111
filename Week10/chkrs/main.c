@@ -22,11 +22,14 @@ int main(void)
     {
         make_board(brd_ptr);
         fill_board(brd_ptr);
-        //debug 
-        for (int i = 0; i < SPACE_COUNT; i++) {
-            if (board[0][i] != NON_SPACE && board[0][i] != EMPTY_SPACE)
-                printf("Piece %d at pos %d\n", board[0][i], i);
-        }
+    //debug 
+    for (int row = 0; row < ROW_COUNT; row++) {
+        for (int col = 0; col < COL_COUNT; col++) {
+            int position = row * COL_COUNT + col;
+            if (board[row][col] != NON_SPACE && board[row][col] != EMPTY_SPACE)
+                printf("Piece %d at pos %d (row=%d, col=%d)\n", board[row][col], position, row, col);
+    }
+}
         draw_board(brd_ptr);
         player = BLACK;    
         while (!game_over)
