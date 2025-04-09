@@ -9,7 +9,7 @@
 # 4. Use subdirectories as required
 # 5. *** src_dir must be updated ***
 
-src_dir = ./Week10/chkrs
+src_dir = ./Week12/chkrs_2
 
 
 
