@@ -252,9 +252,29 @@ bool is_valid_jump(int *brd_ptr, int *cell_ptr, int move_vector)
 {
     // returns true if valid jump move
     bool is_valid = false;
-
-    // #TODO
-
+    
+    // Check if the move vector is valid for this checker
+    if (!is_valid_move_vector(cell_ptr, move_vector))
+        return false;
+    
+    // Get pointer to cell that would be jumped over
+    int *middle_cell_ptr = get_next_cell_ptr(brd_ptr, cell_ptr, move_vector);
+    if (middle_cell_ptr == INVALID_CELL_PTR)
+        return false;
+    
+    // Get pointer to landing cell (two steps in the move direction)
+    int *landing_cell_ptr = get_next_cell_ptr(brd_ptr, middle_cell_ptr, move_vector);
+    if (landing_cell_ptr == INVALID_CELL_PTR)
+        return false;
+    
+    // Check if the middle cell contains an opponent's piece
+    int player = get_cell_owner(cell_ptr);
+    int middle_owner = get_cell_owner(middle_cell_ptr);
+    
+    // Valid jump if: middle cell has opponent's piece AND landing cell is empty
+    if (middle_owner != 0 && middle_owner != player && is_empty_cell(landing_cell_ptr))
+        is_valid = true;
+    
     return is_valid;
 }
 
@@ -278,8 +298,34 @@ int *jump_checker(int *brd_ptr, int *cell_ptr, int move_vector)
 {
     // returns pointer to new location if jump. No jump returns null
     int *new_cell_ptr = INVALID_CELL_PTR;
-
-    // #TODO
+    
+    // Validate the jump first
+    if (!is_valid_jump(brd_ptr, cell_ptr, move_vector))
+        return new_cell_ptr;
+    
+    // Get the cell being jumped over
+    int *middle_cell_ptr = get_next_cell_ptr(brd_ptr, cell_ptr, move_vector);
+    
+    // Get the landing cell
+    int *landing_cell_ptr = get_next_cell_ptr(brd_ptr, middle_cell_ptr, move_vector);
+    
+    // Perform the jump
+    if (landing_cell_ptr != INVALID_CELL_PTR) {
+        // Move the checker to the landing cell
+        *landing_cell_ptr = *cell_ptr;
+        
+        // Clear the original cell
+        *cell_ptr = EMPTY_CELL_VALUE;
+        
+        // Remove the jumped piece
+        *middle_cell_ptr = EMPTY_CELL_VALUE;
+        
+        // Return pointer to the new position
+        new_cell_ptr = landing_cell_ptr;
+        
+        // TODO: Check if the checker should be promoted to king
+        // (This would be implemented in a make_king() function)
+    }
     
     return new_cell_ptr;
 }
