@@ -248,33 +248,37 @@ bool is_valid_move(int *brd_ptr, int *cell_ptr, int move_vector)
     return is_valid;
 }
 
-bool is_valid_jump(int *brd_ptr, int *cell_ptr, int move_vector)
+bool is_valid_jump(int *brd_ptr, int *cell_ptr, int move_vector) // ADD PLAYER
 {
     // returns true if valid jump move
     bool is_valid = false;
-    
-    // Check if the move vector is valid for this checker
-    if (!is_valid_move_vector(cell_ptr, move_vector))
+
+    //check for vaid vecotor ( T or F) - JML
+    if(!is_valid_move_vector(cell_ptr,move_vector))
         return false;
-    
-    // Get pointer to cell that would be jumped over
+
+
+    //pointer to middle cell 
     int *middle_cell_ptr = get_next_cell_ptr(brd_ptr, cell_ptr, move_vector);
     if (middle_cell_ptr == INVALID_CELL_PTR)
-        return false;
+        return false;   
     
-    // Get pointer to landing cell (two steps in the move direction)
+    
+    // get pointer to landing cell
     int *landing_cell_ptr = get_next_cell_ptr(brd_ptr, middle_cell_ptr, move_vector);
     if (landing_cell_ptr == INVALID_CELL_PTR)
         return false;
     
-    // Check if the middle cell contains an opponent's piece
+    //check for middle cell / if its a valid jump cell, is foe cell - JML
     int player = get_cell_owner(cell_ptr);
-    int middle_owner = get_cell_owner(middle_cell_ptr);
     
-    // Valid jump if: middle cell has opponent's piece AND landing cell is empty
-    if (middle_owner != 0 && middle_owner != player && is_empty_cell(landing_cell_ptr))
+ 
+    // only retunr true if middle cell is occupeid && is foe cell && landig cell is empty - JML
+            
+    if (is_celloccupied(middle_cell_ptr)&& 
+        is_foe_cell(middle_cell_ptr, player)&&
+        is_empty_cell(landing_cell_ptr))
         is_valid = true;
-    
     return is_valid;
 }
 
