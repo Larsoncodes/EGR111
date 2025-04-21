@@ -275,7 +275,7 @@ bool is_valid_jump(int *brd_ptr, int *cell_ptr, int move_vector) // ADD PLAYER
  
     // only retunr true if middle cell is occupeid && is foe cell && landig cell is empty - JML
             
-    if (is_celloccupied(middle_cell_ptr)&& 
+    if (is_cell_occupied(middle_cell_ptr)&& 
         is_foe_cell(middle_cell_ptr, player)&&
         is_empty_cell(landing_cell_ptr))
         is_valid = true;
@@ -294,6 +294,10 @@ int *move_checker(int *brd_ptr, int *cell_ptr, int move_vector)
         *(next_cell_ptr) = *(cell_ptr);
         *(cell_ptr) = EMPTY_CELL_VALUE;
         new_cell_ptr = next_cell_ptr;
+        
+        // Check if the checker should be kinged
+        if (should_be_kinged(brd_ptr, new_cell_ptr))
+            make_king(new_cell_ptr);
     }
     return new_cell_ptr;
 }
@@ -327,8 +331,9 @@ int *jump_checker(int *brd_ptr, int *cell_ptr, int move_vector)
         // Return pointer to the new position
         new_cell_ptr = landing_cell_ptr;
         
-        // TODO: Check if the checker should be promoted to king
-        // (This would be implemented in a make_king() function)
+        // Check if the checker should be kinged
+        if (should_be_kinged(brd_ptr, new_cell_ptr))
+            make_king(new_cell_ptr);
     }
     
     return new_cell_ptr;
@@ -537,4 +542,34 @@ char input_char()
     while (c != '\n')    // discard others until EOL
         c = getchar();
     return return_char;
+}
+bool should_be_kinged(int *brd_ptr, int *cell_ptr)
+{
+    bool should_king = false;
+    
+    // Check if the cell contains a checker (not a king)
+    if (is_cell_occupied(cell_ptr) && !is_king_cell(cell_ptr))
+    {
+        // Calculate row from pointer address
+        int cell_index = cell_ptr - brd_ptr;
+        int row = cell_index / COL_COUNT;
+        
+        // Black checkers are kinged at row 7 (bottom)
+        if (is_black_cell(cell_ptr) && row == 7)
+            should_king = true;
+        // Red checkers are kinged at row 0 (top)
+        else if (is_red_cell(cell_ptr) && row == 0)
+            should_king = true;
+    }
+    
+    return should_king;
+}
+void make_king(int *cell_ptr)
+{
+    // Only king a piece if it's not already a king
+    if (!is_king_cell(cell_ptr))
+    {
+        // Set the king bit (bit 6) in the checker's value
+        *cell_ptr = *cell_ptr | KING_FLAG;
+    }
 }

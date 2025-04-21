@@ -81,6 +81,10 @@ bool board_has_move(int *brd_ptr, int player);
 bool board_has_jump(int *brd_ptr, int player);
 
 // not tested
+
+void make_king(int *cell_ptr);
+bool should_be_kinged(int *brd_ptr, int *cell_ptr);
+
 bool check_game_over(int *brd_ptr);
 int get_next_player(int current_player);
 // view files - not testable
