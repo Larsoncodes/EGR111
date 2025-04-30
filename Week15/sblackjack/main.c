@@ -44,10 +44,20 @@ int main()
     show_card(&dealer_hand[0]);
     printf("\n");
     printf("Press space bar to hit. Enter to stay.");
-    // #TODO - implement player hit on space bar entry
-    //*****************************************************
-
-    //*****************************************************
+    
+    // Player hit implementation
+    hit = getchar();
+    if (hit == ' ') {  // Space bar detected
+        player_hand[2] = deal_card(this_deck);
+        printf("\nYou hit and get ");
+        show_card(&player_hand[2]);
+        printf("\n");
+        player_hand_value = get_hand_value(player_hand);
+        printf("Player now has %d.\n", player_hand_value);
+    } else {
+        printf("\nPlayer stays with %d.\n", player_hand_value);
+    }
+    
     if (player_hand_value == BUSTED)
         printf("Player busts! Game over!\n");
     else
@@ -59,10 +69,19 @@ int main()
         printf("\n");
         dealer_hand_value = get_hand_value(dealer_hand);
         printf(">>>Dealer has %d.\n", dealer_hand_value);
-        // #TODO - implement dealer hit if hand value is less than 17.
-        //*************************************************
- 
-        //*************************************************
+        
+        // Dealer hit implementation
+        if (dealer_hand_value < 17) {
+            dealer_hand[2] = deal_card(this_deck);
+            printf(">>>Dealer hits and gets ");
+            show_card(&dealer_hand[2]);
+            printf("\n");
+            dealer_hand_value = get_hand_value(dealer_hand);
+            printf(">>>Dealer now has %d.\n", dealer_hand_value);
+        } else {
+            printf(">>>Dealer stays with %d.\n", dealer_hand_value);
+        }
+        
         if (dealer_hand_value == BUSTED)
             printf("Dealer busts! Player wins!\n");
         else if (player_hand_value > dealer_hand_value)
