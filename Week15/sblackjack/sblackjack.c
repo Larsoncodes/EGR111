@@ -8,16 +8,39 @@ void make_deck(int* deck_ptr)
     //https://ambitiouswithcards.com/new-deck-order/
     //for loops required
     
-    // #TODO
-
+    // Create deck in order: Spades, Diamonds, Clubs, Hearts
+    // With Clubs and Hearts in descending order
+    int suits[4] = CARD_SUITS;
+    int ranks[13] = CARD_RANKS;
+    int card_index = 0;
+    
+    // Spades (ascending)
+    for (int i = 0; i < 13; i++) {
+        deck_ptr[card_index++] = suits[0] | ranks[i];
+    }
+    
+    // Diamonds (ascending)
+    for (int i = 0; i < 13; i++) {
+        deck_ptr[card_index++] = suits[1] | ranks[i];
+    }
+    
+    // Clubs (descending)
+    for (int i = 12; i >= 0; i--) {
+        deck_ptr[card_index++] = suits[2] | ranks[i];
+    }
+    
+    // Hearts (descending)
+    for (int i = 12; i >= 0; i--) {
+        deck_ptr[card_index++] = suits[3] | ranks[i];
+    }
 }
 
 void swap_card_position(int* card_ptr1, int* card_ptr2)
 {
     //swaps cards located at ptr1 and ptr2
-   
-    // #TODO
-  
+    int temp = *card_ptr1;
+    *card_ptr1 = *card_ptr2;
+    *card_ptr2 = temp;
 }
 
 void shuffle(int* deck_ptr)
@@ -44,17 +67,26 @@ int deal_card(int* deck_ptr)
     //searches deck for first non-NO_CARD
     // returns card value to caller and 
     // removes this card from deck by setting position to NO_CARD
-   
-    // #TODO
-  
+    for (int i = 0; i < DECK_SIZE; i++) {
+        if (deck_ptr[i] != NO_CARD) {
+            int card = deck_ptr[i];
+            deck_ptr[i] = NO_CARD;  // Remove card from deck
+            return card;
+        }
+    }
+    return NO_CARD;  // No cards left
 }
 
 void fan_deck(int* deck_ptr)
 {
     //uses show_card function to display all 52 cards
-   
-    // #TODO
-
+    printf("\nFanning deck:\n");
+    for (int i = 0; i < DECK_SIZE; i++) {
+        show_card(&deck_ptr[i]);
+        printf(" ");
+        if ((i + 1) % 13 == 0) printf("\n");  // New line after 13 cards
+    }
+    printf("\n");
 }
 
 int get_hand_value(int* hand_ptr)
@@ -62,26 +94,55 @@ int get_hand_value(int* hand_ptr)
     // return hand value based on card face value
     // corrects for aces if bust (uses alternate ace 
     // value of 1 rather than 11)
-   
-    // #TODO
-  
+    int sum = 0;
+    int ace_count = 0;
+    
+    // Sum up all card values
+    for (int i = 0; i < HAND_SIZE; i++) {
+        if (hand_ptr[i] != NO_CARD) {
+            int face_value = get_card_face_value(&hand_ptr[i]);
+            sum += face_value;
+            
+            // Count aces for potential value adjustment
+            if ((hand_ptr[i] & 0x0F) == ACE) {
+                ace_count++;
+            }
+        }
+    }
+    
+    // Adjust aces if needed (convert 11 to 1 if busting)
+    while (sum > 21 && ace_count > 0) {
+        sum -= 10;  // Convert one ace from 11 to 1
+        ace_count--;
+    }
+    
+    // Return bust value if over 21
+    if (sum > 21) {
+        return BUSTED;
+    }
+    
+    return sum;
 }
 
 bool hand_has_ace(int* hand_ptr)
 {
     // returns true if hand contains an Ace.
-   
-    // #TODO
-  
+    for (int i = 0; i < HAND_SIZE; i++) {
+        if (hand_ptr[i] != NO_CARD) {
+            // Check if the card is an ace (rank = 1)
+            if ((hand_ptr[i] & 0x0F) == ACE) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 //cards
 int get_card_suit(int* card_ptr)
 {
     // returns card suit
-       
-    // #TODO
-  
+    return *card_ptr & 0xF0;  // Extract the suit bits (high nibble)
 }
 
 char get_card_suit_char(int suit)
@@ -113,8 +174,7 @@ char get_card_suit_char(int suit)
 int get_card_rank(int* card_ptr)
 {
     // returns card rank
-       
-    // #TODO
+    return *card_ptr & 0x0F;  // Extract the rank bits (low nibble)
 }
 
 char get_card_rank_char(int rank)
@@ -183,7 +243,22 @@ int get_card_face_value(int* card_ptr)
     // returns card value
     // Aces are 11, facecards (K,Q,J) are 10
     // others - value = rank (e.g. 9H = 9)
-
-    // #TODO
-
+    if (*card_ptr == NO_CARD) {
+        return 0;
+    }
+    
+    int rank = get_card_rank(card_ptr);
+    
+    // Ace is worth 11 initially (may be adjusted to 1 later in get_hand_value)
+    if (rank == ACE) {
+        return 11;
+    }
+    // Face cards (J, Q, K) are worth 10
+    else if (rank >= JACK) {
+        return 10;
+    }
+    // Other cards are worth their rank value
+    else {
+        return rank;
+    }
 }
