@@ -50,7 +50,7 @@ void shuffle(int* deck_ptr)
     int* ptr_card1; 
     int* ptr_card2;
 
-    srand(time(NULL));          // initialize random number. 
+    srand(time(NULL));          // initilize random number. 
     
     for (int i=0; i<100; i++)
     {
@@ -242,7 +242,7 @@ int get_card_face_value(int* card_ptr)
 {
     // returns card value
     // Aces are 11, facecards (K,Q,J) are 10
-    // others - value = rank (e.g. 9H = 9)
+    // others - value = rank (eg 9H = 9)
     if (*card_ptr == NO_CARD) {
         return 0;
     }
