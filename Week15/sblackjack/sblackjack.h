@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <time.h>
 
-#define TESTING true
+#define TESTING false
 
 // Card suits
 #define SPADES      0x80    // Spades are 1000 0001 through 1000 1101
